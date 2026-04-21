@@ -1,34 +1,78 @@
-import React, { useState, useRef } from "react";
+import React, { useState } from 'react';
 
 const AddTask = ({ setTasks }) => {
-  const [inputVal, setInputVal] = useState("");
+	const [inputVal, setInputVal] = useState('');
+	const [showAlertMsg, setShowAlertMsg] = useState(false);
 
-  const handleInputVal = () => {
-    if (inputVal.trim() === "") {
-      return;
-    }
+	//handling button click for adding tasks
+	const handleInputVal = () => {
+		//when the input field is blank
+		if (inputVal.trim() === '') {
+			setShowAlertMsg(true);
+			return;
+		}
 
-    setTasks(prevTasks => [...prevTasks, inputVal]);
-    setInputVal("");
-  };
-  return (
-    <div className="container-sm pt-4">
-      <input
-        className="w-50 p-1 border border-blue-500 rounded-xl text-black placeholder:text-blue-600"
-        type="text"
-        onChange={(e) => setInputVal(e.target.value)}
-        value={inputVal}
-        placeholder="Add a task"
-        required
-      />
-      <button
-        className="ml-3 p-1 px-2 bg-blue-500 text-white rounded-2xl cursor-pointer"
-        onClick={handleInputVal}
-      >
-        Add task
-      </button>
-    </div>
-  );
+		const newtTask = {
+			id: Date.now(),
+			text: inputVal,
+			isChecked: false,
+		};
+
+		//adding to the task array
+		setTasks((prevTasks) => [...prevTasks, newtTask]);
+		setShowAlertMsg(false);
+		setInputVal('');
+	};
+
+	//handling Enter key press for adding tasks
+	const handleInputKeyDown = (e) => {
+		if (e.key === 'Enter' && inputVal.trim() === '') {
+			setShowAlertMsg(true);
+			return;
+		}
+
+		if (e.key === 'Enter' && inputVal.trim() !== '') {
+			console.log('Pressed enter key');
+
+			const newtTask = {
+				id: Date.now(),
+				text: inputVal,
+				isChecked: false,
+			};
+
+			//adding to the task array
+			setTasks((prevTasks) => [...prevTasks, newtTask]);
+			setShowAlertMsg(false);
+			setInputVal('');
+		}
+	};
+
+	return (
+		<div className='w-full flex flex-col'>
+			<div className='p-0 bg-white rounded-3xl'>
+				<input
+					className='w-80 bg-transparent outline-0 p-3 border-0 text-black placeholder:text-gray-400'
+					type='text'
+					onChange={(e) => setInputVal(e.target.value)}
+					onKeyDown={handleInputKeyDown}
+					value={inputVal}
+					placeholder='Add a task'
+					required
+					autoComplete='off'
+				/>
+
+				<button
+					className='p-3 bg-blue-800 text-white rounded-full cursor-pointer font-bold capitalize'
+					onClick={handleInputVal}
+				>
+					Add task
+				</button>
+			</div>
+			{showAlertMsg && (
+				<span className='text-blue-950 w-full ml-3'>Please enter a task</span>
+			)}
+		</div>
+	);
 };
 
 export default AddTask;
